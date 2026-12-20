@@ -1,5 +1,6 @@
 package fbanna.serverpassword.task;
 
+import fbanna.serverpassword.dialog.LoginDialog;
 import fbanna.serverpassword.state.LoginState;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.core.Holder;
@@ -62,31 +63,16 @@ public class ServerPasswordConfigurationTask implements ConfigurationTask {
             LoginState state = WATCHEDPLAYERS.get(nameAndId.id());
             assert state.isWatchedLogin(); // check for debugging
 
-            Identifier dialogId = Identifier.fromNamespaceAndPath(MOD_ID, "login");
-            Optional<Registry<Dialog>> dialogRegistry = this.server.registryAccess().lookup(Registries.DIALOG);
-
-            if (dialogRegistry.isEmpty()) { // should never happen
-
-                LOGGER.error("Could not find dialog registry!");
-                this.server.execute(() -> this.listener.completeTask(TYPE));
-                return;
-            }
-
-
-            Optional<Holder.Reference<Dialog>> dialogEntry = dialogRegistry.get().get(dialogId);
-
-            if (dialogEntry.isEmpty()) { // should never happen
-                LOGGER.error("Dialog {} not found in registry!", dialogId);
-                this.server.execute(() -> this.listener.completeTask(TYPE));
-                return;
-            }
 
             CompletableFuture<Boolean> future = new CompletableFuture<>();
             future.completeOnTimeout(false, 1, TimeUnit.MINUTES);
 
             state.setWaitingResponse(future);
 
-            this.listener.send(new ClientboundShowDialogPacket(dialogEntry.get()));
+
+            this.listener.send(
+                    new ClientboundShowDialogPacket(LoginDialog.GetDialogHolder(this.listener.getOwner().id()))
+            );
 
 
             final boolean allowed = future.join();

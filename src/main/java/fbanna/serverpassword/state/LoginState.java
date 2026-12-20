@@ -8,12 +8,10 @@ public class LoginState {
 
     private LoginStates state;
     private CompletableFuture<Boolean> future;
-    //private DialogEventCallback callback;
 
     /// New Login state which starts at watched login
     public LoginState(){
         this.state = LoginStates.WATCHED_LOGIN;
-        //this.callback = null;
 
         this.future = null;
 

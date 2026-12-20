@@ -2,7 +2,8 @@ package fbanna.serverpassword.mixin;
 
 import com.mojang.authlib.GameProfile;
 import fbanna.serverpassword.ServerPassword;
-import fbanna.serverpassword.event.DialogEvent;
+import fbanna.serverpassword.dialog.DialogManager;
+
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
@@ -28,6 +29,6 @@ public abstract class MixinCustomClick {
 
     @Inject(method = "handleCustomClickAction", at = @At(value = "TAIL"))
     private void inject(ServerboundCustomClickActionPacket packet, CallbackInfo ci) {
-        DialogEvent.EVENT.invoker().interact(packet, this.playerProfile().id(), this.connection);
+        DialogManager.onCustomClickAction(packet, this.playerProfile().id());
     }
 }

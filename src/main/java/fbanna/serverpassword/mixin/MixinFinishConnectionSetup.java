@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-
 import static fbanna.serverpassword.ServerPassword.LOGGER;
 import static fbanna.serverpassword.ServerPassword.WATCHEDPLAYERS;
 
@@ -26,7 +25,7 @@ public abstract class MixinFinishConnectionSetup{
 
 
     @Shadow
-    private @Nullable GameProfile authenticatedProfile;
+    private @Nullable GameProfile resolvedUserProfile;
 
     @Shadow
     @Final
@@ -39,7 +38,7 @@ public abstract class MixinFinishConnectionSetup{
             return null;
         }
 
-        NameAndId nameAndId = new NameAndId(this.authenticatedProfile); // always non null
+        NameAndId nameAndId = new NameAndId(this.resolvedUserProfile); // always non null
 
         if (!this.server.getPlayerList().isWhiteListed(nameAndId)) {
             WATCHEDPLAYERS.put(nameAndId.id(), new LoginState());
